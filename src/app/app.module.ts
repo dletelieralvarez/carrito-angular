@@ -11,6 +11,10 @@ import { ProductosEncarritoComponent } from './components/productos-encarrito/pr
 import { HomeComponent } from './pages/home/home.component';
 import { IPublicClientApplication, PublicClientApplication, InteractionType } from '@azure/msal-browser';
 import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
+import { AuthInterceptor } from './auth.interceptor';
+import { environment } from './environments/environment.dev';
+import { MSALInstanceFactory } from './factories/msal-instance.factory';
+import { FailedComponent } from './failed/failed.component';
 
 import {
   MsalModule,
@@ -27,16 +31,19 @@ return new PublicClientApplication({
   auth: {
     clientId:'02cdae32-1398-4ced-8b07-e99c770fce12', 
     redirectUri:'http://localhost:4200'
-  }
+  },
+    cache: {
+      cacheLocation: 'localStorage'
+    }
 
 });
 }
 
 export function MSALGuardConfigFactory(): MsalGuardConfiguration {
   return {
-    interactionType: InteractionType.Redirect,
+    interactionType: InteractionType.Popup,
     authRequest: {
-      scopes: ['user.read'] // puedes cambiar scopes después
+      scopes: ['user.read'] 
     }
   };
 }
@@ -58,7 +65,12 @@ export function MSALGuardConfigFactory(): MsalGuardConfiguration {
   providers: [
     { provide: MSAL_INSTANCE, useFactory: MSALFactory },
     { provide: MSAL_GUARD_CONFIG, useFactory: MSALGuardConfigFactory },
-    MsalService
+    MsalService, 
+    {
+      provide: HTTP_INTERCEPTORS,
+      useClass: AuthInterceptor,
+      multi: true
+    }
   ],
   bootstrap: [AppComponent]
 })

@@ -1,3 +1,9 @@
 <h1>Página principal</h1>
 <p>Bienvenido a la tienda. Aquí irá el listado de productos.</p>
+
+<button (click)="llamarMensaje()">Probar /mensaje</button>
+<!-- <button (click)="llamarPerfil()">Probar /perfil</button> -->
+
+<pre>{{ responseBackend | json }}</pre>
+
 <a routerLink="/carrito">Ir al carrito</a>
